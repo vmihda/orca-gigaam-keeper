@@ -1,0 +1,39 @@
+{
+  "manifestVersion": 2,
+  "execution": "trusted-worker",
+  "id": "gigaam-keeper",
+  "name": "GigaAM Keeper",
+  "version": "1.0.0",
+  "description": "Runs GigaAM-Dev, a Russian and English speech model for developers, as Orca's on-device dictation model. Checks it at every start and puts it back if it is missing.",
+  "author": {
+    "name": "vmihda",
+    "url": "https://github.com/vmihda"
+  },
+  "repository": "https://github.com/vmihda/orca-gigaam-keeper",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.326"
+  },
+  "main": "worker.mjs",
+  "capabilities": [
+    {
+      "kind": "notifications:show"
+    }
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "id": "gigaam.check",
+        "title": "GigaAM: Check and restore the speech model"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "gigaam",
+        "text": "GigaAM",
+        "tooltip": "Checking the speech model",
+        "command": "gigaam.check"
+      }
+    ]
+  }
+}
