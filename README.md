@@ -25,7 +25,7 @@ You need macOS and Orca 1.4.326 or newer in `/Applications/Orca.app`. The plugin
 
 Orca has no setting for adding your own speech model, but its engine, `transcribe.cpp`, supports GigaAM. Orca recognizes an installed model by its file name and size, so the plugin puts GigaAM-Dev in the Whisper Large v3 Turbo folder and pads it with zeros to the expected size. The app itself is not modified.
 
-The plugin starts with Orca and compares the model's SHA-256 with the expected one. If the model is missing or another file has taken its place, the plugin restores it and shows a notification. It keeps a backup in `~/Library/Application Support/orca-gigaam`, so restoring works offline. After the check the plugin stops its process, so it uses no memory until the next start or click.
+The plugin starts with Orca and compares the model's SHA-256 with the expected one. If the model is missing or another file has taken its place, the plugin restores it and shows a notification. It keeps a backup in `~/Library/Application Support/orca-gigaam`, so restoring works offline. After the check the plugin stays idle and checks again only at the next start or click.
 
 Click **GigaAM** in the status bar to check again. It shows **GigaAM: OK** for a few seconds if the model is in place, and stays red with **GigaAM: error** if the check failed.
 
@@ -36,8 +36,6 @@ Click **GigaAM** in the status bar to check again. It shows **GigaAM: OK** for a
 - If an Orca release renames or resizes the Whisper file, the plugin adapts. If the release drops that model, the plugin reports an error and changes nothing.
 
 ## Troubleshooting
-
-`orca plugin list` shows the plugin as `idle` between checks. That is normal.
 
 To see the results of past checks, read the log:
 

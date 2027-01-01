@@ -1,11 +1,9 @@
-import { execFile } from 'node:child_process'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { ensureGigaam } from './gigaam.mjs'
 
-const PLUGIN_KEY = 'vmihda.gigaam-keeper'
 const MAX_TOOLTIP_LENGTH = 256
-// Keeps the result readable in the status bar before the process stops.
+// Keeps the result readable in the status bar before the label resets.
 const RESULT_DISPLAY_MS = 3000
 const INSTALLED_TOOLTIP = 'GigaAM is installed. Click to check again.'
 const applicationSupport = join(homedir(), 'Library/Application Support')
@@ -16,6 +14,10 @@ const paths = {
 }
 
 export default function activate(orca) {
+  startKeeper(orca, (options) => ensureGigaam({ ...paths, ...options }))
+}
+
+export function startKeeper(orca, ensure) {
   // A failed notification or status update must not fail the check itself.
   const callHost = (method, params) =>
     orca.host.call(method, params).catch((error) => orca.log(`${method}: ${error.message}`))
@@ -27,8 +29,7 @@ export default function activate(orca) {
   const check = async () => {
     await setStatus('GigaAM: checking', 'Checking the speech model')
     try {
-      const result = await ensureGigaam({
-        ...paths,
+      const result = await ensure({
         onDownload: () => void setStatus('GigaAM: downloading', 'Downloading GigaAM (255 MB)')
       })
       orca.log(`check: ${result}`)
@@ -50,25 +51,22 @@ export default function activate(orca) {
     }
   }
 
-  // Orca keeps a plugin with a status bar item running, and treats an exit as a crash.
-  // Its own restart command only stops the process; the next click or Orca start runs it again.
-  const stopWorker = async () => {
+  // The process stays idle between checks: Orca starts a plugin with a status bar item again
+  // after `orca plugin restart`, and treats an exit as a crash.
+  const clearResult = () => {
     if (!hasFailed) {
-      await setStatus('GigaAM', INSTALLED_TOOLTIP)
+      void setStatus('GigaAM', INSTALLED_TOOLTIP)
     }
-    const cli = process.env.ORCA_CLI_COMMAND || 'orca'
-    const args = ['plugin', 'restart', PLUGIN_KEY, '--environment', 'local']
-    execFile(cli, args, (error) => error && orca.log(`stop failed: ${error.message}`))
   }
 
   // Startup and a click can overlap: both wait for the same check.
   let runningCheck
-  let stopTimer
+  let clearTimer
   const checkOnce = () => {
-    clearTimeout(stopTimer)
+    clearTimeout(clearTimer)
     runningCheck ??= check().finally(() => {
       runningCheck = undefined
-      stopTimer = setTimeout(stopWorker, RESULT_DISPLAY_MS)
+      clearTimer = setTimeout(clearResult, RESULT_DISPLAY_MS)
     })
     return runningCheck
   }
