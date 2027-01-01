@@ -3,7 +3,7 @@
   "execution": "trusted-worker",
   "id": "gigaam-keeper",
   "name": "GigaAM Keeper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Runs GigaAM-Dev, a Russian and English speech model for developers, as Orca's on-device dictation model. Checks it at every start and puts it back if it is missing.",
   "author": {
     "name": "vmihda",
